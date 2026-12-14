@@ -16,7 +16,6 @@ import java.util.function.Supplier;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.wpilibj.Filesystem;
 import swervelib.parser.SwerveParser;
 import swervelib.SwerveDrive;
@@ -25,13 +24,13 @@ import swervelib.telemetry.SwerveDriveTelemetry;
 import swervelib.telemetry.SwerveDriveTelemetry.TelemetryVerbosity;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj.RobotBase;
-import static edu.wpi.first.units.Units.Meter;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 
 public class SwerveSubsystem extends SubsystemBase {
-  /** Creates a new ExampleSubsystem. */
-  
-  File swerveJsonDirectory = new File(Filesystem.getDeployDirectory(),"swerve");
+  // Evita o poste da torre do REBUILT em (1,07 m, 4,04 m).
+  public static final Pose2d STARTING_POSE = new Pose2d(1.0, 2.0, Rotation2d.kZero);
+
+  private final File swerveJsonDirectory = new File(Filesystem.getDeployDirectory(),"swerve");
   private final SwerveDrive swerveDrive;
   public SwerveSubsystem() {
     if (RobotBase.isSimulation()) {
@@ -49,9 +48,8 @@ public class SwerveSubsystem extends SubsystemBase {
       SwerveDriveTelemetry.verbosity = TelemetryVerbosity.POSE;
     }
     try {
-      swerveDrive = new SwerveParser(swerveJsonDirectory).createSwerveDrive(Constants.SwerveConstants.maxSpeed, new Pose2d(new Translation2d(Meter.of(1),
-                                                                                                                                              Meter.of(4)),
-                                                                                                                                      Rotation2d.fromDegrees(0)));
+      swerveDrive = new SwerveParser(swerveJsonDirectory)
+          .createSwerveDrive(Constants.SwerveConstants.maxSpeed, STARTING_POSE);
     } catch (Exception e)
     {
       throw new RuntimeException(e);
